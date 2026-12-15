@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Tower Defense",
   "description": "Build and upgrade arrow, cannon, frost and sniper towers to stop 20 waves of enemies on three maps. Free strategy game in your browser.",
-  "about": "Tower Defense is a classic strategy game: enemies march along a winding path towards your base, and only your towers can stop them. Place towers on the grass beside the path, and they will fire automatically at anything in range. Every enemy you defeat earns gold to build more towers or upgrade the ones you have.\n\nThere are four towers to combine. Arrow towers are cheap and fire quickly, cannons deal splash damage to groups, frost towers slow enemies down and snipers hit hard from very far away. Each tower can be upgraded twice. Fast runners, tough grunts, armored tanks and a powerful boss every five waves test your defense in different ways.\n\nSurvive all twenty waves on the Meadow, Canyon or Spiral map, and use double speed when you are confident.",
-  "howToPlay": "Choose a tower and tap a grass tile to build it, then start the next wave. Towers shoot enemies in range automatically. Tap a tower to upgrade or sell it. Each enemy that reaches your base costs a life, and a boss costs five; survive all 20 waves with at least one life left to win.",
+  "about": "Tower Defense is a classic strategy game: enemies march along a winding path towards your castle, and only your towers can stop them. Place towers on the grass beside the path, and they will fire automatically at anything in range. Every enemy you defeat earns gold to build more towers or upgrade the ones you have.\n\nThere are four towers to combine. Arrow towers are cheap and fire quickly, cannons deal splash damage to groups, frost towers slow enemies down and snipers hit hard from very far away. Each tower can be upgraded twice, and you can tell it to aim at the first, strongest or closest enemy. Fast runners, tough grunts, armored tanks and a powerful boss every five waves test your defense in different ways.\n\nSurvive all twenty waves on the Meadow, Canyon or Spiral map. Gentle gives you more gold and lives, Classic is the original defense, and Onslaught pays a x1.5 score against much tougher waves. Your defense is saved as you go, so you can pause and continue later.",
+  "howToPlay": "Choose a tower and tap a grass tile to build it, then start the next wave. Towers shoot enemies in range automatically. Tap a tower to upgrade it, change its target or sell it. Each enemy that reaches your castle costs a life, and a boss costs five; survive all 20 waves with at least one life left to win.",
   "controls": [
     {
       "input": "Click / Tap",
@@ -14,12 +14,20 @@
       "action": "Choose a tower type"
     },
     {
-      "input": "Space / Enter",
+      "input": "Arrow keys + Enter",
+      "action": "Move the tile cursor and build or select"
+    },
+    {
+      "input": "Space",
       "action": "Start the next wave"
     },
     {
-      "input": "U / S / F",
-      "action": "Upgrade / sell the selected tower, toggle speed"
+      "input": "U / S / T",
+      "action": "Upgrade / sell / retarget the selected tower"
+    },
+    {
+      "input": "F",
+      "action": "Cycle game speed x1, x2, x3"
     },
     {
       "input": "Esc / P",
@@ -30,7 +38,8 @@
     "Build near corners of the path: towers there can hit enemies for longer.",
     "Pair frost towers with cannons so slowed groups take more splash damage.",
     "Save some gold before every fifth wave to deal with the boss.",
-    "Upgrading a well-placed tower is often better than building a new one."
+    "Upgrading a well-placed tower is often better than building a new one.",
+    "Set a sniper to Strongest so it picks off tanks and bosses."
   ],
   "faq": [
     {
@@ -43,7 +52,11 @@
     },
     {
       "question": "How many waves are there?",
-      "answer": "Twenty waves on each map, with a boss at waves 5, 10, 15 and 20. Your best score for each map is saved."
+      "answer": "Twenty waves on each map, with a boss at waves 5, 10, 15 and 20. Your best score for each map and difficulty is saved."
+    },
+    {
+      "question": "Can I pause and come back later?",
+      "answer": "Yes. Your defense is saved automatically, and the Continue button on the start screen picks it up where you left it."
     }
   ],
   "category": "Strategy",

@@ -1,34 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f8a3a">
   <title>Tower Defense</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #18261a; --accent: #8bd450; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Tower Defense game area"></canvas>
+  <!-- Original PewPlay mark: a winding path with arrow, cannon and
+       frost towers guarding the base castle. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-td" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#4f8a3a"/>
+        <rect x="50" width="50" height="50" fill="#57943f"/>
+        <rect y="50" width="50" height="50" fill="#57943f"/>
+        <path d="M4 30 H52 V70 H96" stroke="#a7834f" stroke-width="15" fill="none" stroke-linejoin="round"/>
+        <path d="M4 30 H52 V70 H96" stroke="#c9a36a" stroke-width="11" fill="none" stroke-linejoin="round"/>
+        <g>
+          <rect x="22" y="44" width="20" height="20" rx="4" fill="#e8e2d0"/>
+          <circle cx="32" cy="54" r="7.5" fill="#8bd450"/>
+          <path d="M32 49 L36 57 H28 Z" fill="#20401a"/>
+        </g>
+        <g>
+          <rect x="62" y="16" width="20" height="20" rx="4" fill="#e8e2d0"/>
+          <circle cx="72" cy="26" r="7.5" fill="#f2994a"/>
+          <rect x="72" y="23.5" width="11" height="5" rx="2" fill="#2d2d2d"/>
+        </g>
+        <g>
+          <rect x="64" y="76" width="18" height="18" rx="4" fill="#3d5a80"/>
+          <rect x="72.6" y="64" width="1.8" height="13" fill="#e0fbfc"/>
+          <path d="M74.4 64 L86 67.5 L74.4 71 Z" fill="#ee6c4d"/>
+        </g>
+        <circle cx="52" cy="48" r="6" fill="#eb5757"/>
+        <circle cx="50" cy="46.5" r="1.6" fill="#fff"/>
+        <circle cx="54" cy="46.5" r="1.6" fill="#fff"/>
+        <path d="M26 30 l7 -4.5 v9 Z" fill="#f2c94c"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Tower Defense. Enemies march along a winding path towards your base castle. Choose a tower from the toolbar, then tap a grass tile beside the path to build it. Towers fire automatically. Tap a tower to upgrade or sell it, and survive all twenty waves."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden" aria-hidden="true">
+      <span class="chip" id="chip-lives">♥ 20</span>
+      <span class="chip" id="chip-gold">● 200</span>
+      <span class="chip" id="chip-wave">Wave 0/20</span>
+      <span class="chip" id="chip-map">Meadow</span>
+    </div>
+    <p id="msg" class="hidden" aria-hidden="true"></p>
+
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <aside id="toolbar" class="hidden" aria-label="Towers and wave controls">
+      <div id="build-panel">
+        <div class="tb-grid" role="group" aria-label="Choose a tower to build">
+          <button class="tb-btn" id="tb-arrow" type="button" aria-pressed="false"><span class="tb-glyph g-arrow" aria-hidden="true">▲</span><span class="tb-name">Arrow</span><span class="tb-cost">● 50</span></button>
+          <button class="tb-btn" id="tb-cannon" type="button" aria-pressed="false"><span class="tb-glyph g-cannon" aria-hidden="true">●</span><span class="tb-name">Cannon</span><span class="tb-cost">● 90</span></button>
+          <button class="tb-btn" id="tb-frost" type="button" aria-pressed="false"><span class="tb-glyph g-frost" aria-hidden="true">✻</span><span class="tb-name">Frost</span><span class="tb-cost">● 70</span></button>
+          <button class="tb-btn" id="tb-sniper" type="button" aria-pressed="false"><span class="tb-glyph g-sniper" aria-hidden="true">◎</span><span class="tb-name">Sniper</span><span class="tb-cost">● 130</span></button>
+        </div>
+      </div>
+      <div id="sel-panel" class="hidden">
+        <p id="sel-info"></p>
+        <div class="tb-grid">
+          <button class="tb-btn wide" id="btn-upgrade" type="button">Upgrade</button>
+          <button class="tb-btn wide" id="btn-target" type="button">Target: First</button>
+          <button class="tb-btn wide" id="btn-sell" type="button">Sell</button>
+          <button class="tb-btn wide" id="btn-close" type="button">Close</button>
+        </div>
+      </div>
+      <p id="tb-info"></p>
+      <button id="btn-wave" class="pp-btn primary" type="button">Start wave 1</button>
+      <button id="btn-speed" class="pp-btn" type="button" aria-label="Game speed">Speed ×1</button>
+      <p id="keys-hint">1–4 tower · tap tile to build · arrows + Enter · Space wave · F speed · Esc pause</p>
+    </aside>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-td"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Tower Defense</h1>
+            <p class="pp-start-lead">Build arrow, cannon, frost and sniper towers beside the path and stop 20 waves before they reach your castle.</p>
+          </div>
+        </header>
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue defense</button>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#4f8a3a"/><rect x="80" width="80" height="45" fill="#57943f"/><rect y="45" width="80" height="45" fill="#57943f"/><path d="M2 24 H62 V58 H112 V34 H158" stroke="#a7834f" stroke-width="13" fill="none" stroke-linejoin="round"/><path d="M2 24 H62 V58 H112 V34 H158" stroke="#c9a36a" stroke-width="9" fill="none" stroke-linejoin="round"/><rect x="38" y="34" width="17" height="17" rx="3.5" fill="#e8e2d0"/><circle cx="46.5" cy="42.5" r="6.4" fill="#8bd450"/><path d="M46.5 38 L50 45 H43 Z" fill="#20401a"/><rect x="84" y="64" width="17" height="17" rx="3.5" fill="#e8e2d0"/><circle cx="92.5" cy="72.5" r="6.4" fill="#56ccf2"/><path d="M92.5 67 v11 M87.7 69.7 l9.6 5.6 M97.3 69.7 l-9.6 5.6" stroke="#0b3d55" stroke-width="1.8" stroke-linecap="round"/><circle cx="62" cy="44" r="5.4" fill="#eb5757"/><path d="M88 58 l8 -5 v10 Z" fill="#f2c94c"/><rect x="136" y="24" width="16" height="16" rx="3.5" fill="#3d5a80"/><path d="M144.8 14 L155 17 L144.8 20 Z" fill="#ee6c4d"/></svg>
+            <h2 class="pp-mode-title">Defend</h2>
+            <p class="pp-mode-text" id="mode-text">Classic is the original defense. Gentle gives more gold and lives, Onslaught scores ×1.5 against tougher waves.</p>
+            <div class="pp-seg" role="group" aria-label="Map">
+              <button id="map-0" type="button" aria-pressed="true">Meadow</button>
+              <button id="map-1" type="button" aria-pressed="false">Canyon</button>
+              <button id="map-2" type="button" aria-pressed="false">Spiral</button>
+            </div>
+            <div class="pp-seg" role="group" aria-label="Difficulty">
+              <button id="mode-0" type="button" aria-pressed="false">Gentle</button>
+              <button id="mode-1" type="button" aria-pressed="true">Classic</button>
+              <button id="mode-2" type="button" aria-pressed="false">Onslaught ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Defend Meadow — Classic</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#d9b380"/><path d="M2 66 H58 V26 H118 V58 H158" stroke="#9c6b3f" stroke-width="13" fill="none" stroke-linejoin="round"/><path d="M2 66 H58 V26 H118 V58 H158" stroke="#c08a52" stroke-width="9" fill="none" stroke-linejoin="round"/><rect x="34" y="38" width="17" height="17" rx="3.5" fill="#e8e2d0"/><circle cx="42.5" cy="46.5" r="6.4" fill="#f2994a"/><rect x="42.5" y="44.2" width="10" height="4.6" rx="2" fill="#2d2d2d"/><rect x="88" y="36" width="17" height="17" rx="3.5" fill="#e8e2d0"/><circle cx="96.5" cy="44.5" r="6.4" fill="#bb6bd9"/><circle cx="96.5" cy="44.5" r="3" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="70" y="19" width="13" height="13" rx="2.5" fill="#828282"/><path d="M70 25.5 h13" stroke="#5c5c5c" stroke-width="2.4"/><path d="M118 44 l4 -7 4 5 4 -6 3 8 Z" fill="#9b51e0"/></svg>
+            <h2 class="pp-mode-title">Tower guide</h2>
+            <ul class="guide">
+              <li><b>▲ Arrow</b> — cheap and fast.</li>
+              <li><b>● Cannon</b> — splash damage for groups.</li>
+              <li><b>✻ Frost</b> — slows everything it hits.</li>
+              <li><b>◎ Sniper</b> — huge damage, very long range.</li>
+            </ul>
+            <p class="pp-mode-text">Runners ▶ are quick, tanks ■ are armored, and a crowned boss comes every fifth wave. Tap a tower to upgrade it twice, change its target, or sell it.</p>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-td"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Tower Defense</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="ov-stats" class="ov-stats"></div>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
