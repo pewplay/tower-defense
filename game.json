@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Tower Defense",
-  "description": "Build and upgrade arrow, cannon, frost and sniper towers to stop 20 waves of enemies on three maps. Free strategy game in your browser.",
-  "about": "Tower Defense is a classic strategy game: enemies march along a winding path towards your castle, and only your towers can stop them. Place towers on the grass beside the path, and they will fire automatically at anything in range. Every enemy you defeat earns gold to build more towers or upgrade the ones you have.\n\nThere are four towers to combine. Arrow towers are cheap and fire quickly, cannons deal splash damage to groups, frost towers slow enemies down and snipers hit hard from very far away. Each tower can be upgraded twice, and you can tell it to aim at the first, strongest or closest enemy. Fast runners, tough grunts, armored tanks and a powerful boss every five waves test your defense in different ways.\n\nSurvive all twenty waves on the Meadow, Canyon or Spiral map. Gentle gives you more gold and lives, Classic is the original defense, and Onslaught pays a x1.5 score against much tougher waves. Your defense is saved as you go, so you can pause and continue later.",
-  "howToPlay": "Choose a tower and tap a grass tile to build it, then start the next wave. Towers shoot enemies in range automatically. Tap a tower to upgrade it, change its target or sell it. Each enemy that reaches your castle costs a life, and a boss costs five; survive all 20 waves with at least one life left to win.",
+  "description": "Build and upgrade arrow, cannon, frost and sniper towers on a storybook meadow to stop 20 waves of enemies on three maps. Free strategy game in your browser.",
+  "about": "Tower Defense is a classic strategy game: enemies march along a winding path towards your castle, and only your towers can stop them. Place towers on the grass beside the path, and they will fire automatically at anything in range. Every enemy you defeat earns gold to build more towers or upgrade the ones you have.\n\nThere are four towers to combine. Arrow towers are cheap and fire quickly, cannons deal splash damage to groups, frost towers slow enemies down and snipers hit hard from very far away. Each tower can be upgraded twice, and you can tell it to aim at the first, strongest or closest enemy. Fast runners, tough grunts, armored tanks and a powerful boss every five waves test your defense in different ways.\n\nSurvive all twenty waves on the Meadow, Canyon or Spiral map. Gentle gives you more gold and lives, Classic is the original defense, and Onslaught pays a x1.5 score against much tougher waves. The map and mode sit at the top left and the wave sits big at the top centre, with lives, gold and score underneath; the tower buttons wait in a parchment rail at the side, or along the bottom on a phone held upright, where the map turns to fill the screen. Your defense is saved as you go, so you can pause and continue later. The red button at the top right switches fullscreen on and off from inside the game, in the menu too.",
+  "howToPlay": "Pick a map and difficulty, then choose a tower and tap a grass tile to build it before starting the next wave. Towers shoot enemies in range automatically; every kill earns gold for more towers and upgrades. Tap a tower to upgrade it twice, change its target (first, strongest or closest) or sell it. Each enemy that reaches your castle costs a life, and a boss costs five; survive all 20 waves with at least one life left to win.",
   "controls": [
     {
       "input": "Click / Tap",
@@ -30,8 +30,12 @@
       "action": "Cycle game speed x1, x2, x3"
     },
     {
-      "input": "Esc / P",
-      "action": "Pause"
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
+      "input": "P / Esc",
+      "action": "Pause or resume (in fullscreen, Esc leaves fullscreen)"
     }
   ],
   "tips": [
@@ -39,7 +43,8 @@
     "Pair frost towers with cannons so slowed groups take more splash damage.",
     "Save some gold before every fifth wave to deal with the boss.",
     "Upgrading a well-placed tower is often better than building a new one.",
-    "Set a sniper to Strongest so it picks off tanks and bosses."
+    "Set a sniper to Strongest so it picks off tanks and bosses.",
+    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
   ],
   "faq": [
     {
@@ -48,7 +53,7 @@
     },
     {
       "question": "Can I play Tower Defense on a phone or tablet?",
-      "answer": "Yes. Tap to choose and place towers. On a phone held upright the map turns to fill the screen and the tower buttons sit at the bottom."
+      "answer": "Yes. Tap to choose and place towers. On a phone held upright the map turns to fill the screen and the tower buttons sit at the bottom; the red button at the top right switches fullscreen on and off."
     },
     {
       "question": "How many waves are there?",
@@ -57,6 +62,10 @@
     {
       "question": "Can I pause and come back later?",
       "answer": "Yes. Your defense is saved automatically, and the Continue button on the start screen picks it up where you left it."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the game, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Strategy",

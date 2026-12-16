@@ -8,7 +8,6 @@
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay mark: a winding path with arrow, cannon and
@@ -48,16 +47,28 @@
     <canvas id="game" role="img" aria-label="Tower Defense. Enemies march along a winding path towards your base castle. Choose a tower from the toolbar, then tap a grass tile beside the path to build it. Towers fire automatically. Tap a tower to upgrade or sell it, and survive all twenty waves."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="hud" class="hidden" aria-hidden="true">
-      <span class="chip" id="chip-lives">♥ 20</span>
-      <span class="chip" id="chip-gold">● 200</span>
-      <span class="chip" id="chip-wave">Wave 0/20</span>
-      <span class="chip" id="chip-map">Meadow</span>
+    <!-- Zero bars: map/mode panel top-left, big wave board top-centre,
+         red fullscreen + pause/sound top-right (fullscreen also in the
+         menu). Parchment panels, corners barely rounded, never pills.
+         Single player: no ping. -->
+    <div id="hud-mode" class="hidden" aria-hidden="true">
+      <div class="mode-name" id="hud-mode-name">Meadow · Classic</div>
+      <div class="mode-sub">Survive 20 waves · boss every 5</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-hidden="true">
+      <div class="sb-bar" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+      <div class="sb-label">WAVE</div>
+      <div class="sb-main"><span id="sb-wave">0</span><span class="sb-of">/20</span></div>
+      <div class="sb-sub"><span class="sb-lives">♥ <b id="sb-lives">20</b></span> · <span class="sb-gold">● <b id="sb-gold">200</b></span> · SCORE <b id="sb-score">0</b></div>
     </div>
     <p id="msg" class="hidden" aria-hidden="true"></p>
 
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
@@ -86,7 +97,7 @@
       <p id="tb-info"></p>
       <button id="btn-wave" class="pp-btn primary" type="button">Start wave 1</button>
       <button id="btn-speed" class="pp-btn" type="button" aria-label="Game speed">Speed ×1</button>
-      <p id="keys-hint">1–4 tower · tap tile to build · arrows + Enter · Space wave · F speed · Esc pause</p>
+      <p id="keys-hint">1–4 tower · tap tile to build · arrows + Enter · Space wave · F speed · P pause</p>
     </aside>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
@@ -95,7 +106,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-td"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Tower Defense</h1>
-            <p class="pp-start-lead">Build arrow, cannon, frost and sniper towers beside the path and stop 20 waves before they reach your castle.</p>
+            <p class="pp-start-lead">Build arrow, cannon, frost and sniper towers beside the winding path and stop 20 waves before they reach your castle. Tap a tower, tap the grass to build; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue defense</button>
@@ -150,6 +161,5 @@
   </main>
 
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
