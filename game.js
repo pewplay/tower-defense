@@ -9,7 +9,9 @@
 //  Onslaught scores x1.5 against tougher ones. Towers live in
 //  canonical map coordinates, so rotating the screen mid-game
 //  just turns the view. All graphics/sounds are generated in
-//  code. No network.
+//  code. No network. Zero-bar HUD: map/mode top-left, big wave
+//  board top-centre, red fullscreen + pause/sound top-right
+//  (fullscreen also in the menu, hidden where unsupported).
 // ================================================================
 (function () {
   'use strict';
@@ -112,9 +114,10 @@
   // ── DOM ───────────────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var hud = $('hud'), chipLives = $('chip-lives'), chipGold = $('chip-gold'),
-      chipWave = $('chip-wave'), chipMap = $('chip-map');
-  var msgEl = $('msg'), corner = $('corner'), toolbar = $('toolbar');
+  var hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'),
+      scoreboard = $('scoreboard'), sbWave = $('sb-wave'),
+      sbLives = $('sb-lives'), sbGold = $('sb-gold'), sbScore = $('sb-score');
+  var msgEl = $('msg'), toolbar = $('toolbar');
   var buildPanel = $('build-panel'), selPanel = $('sel-panel'),
       selInfo = $('sel-info'), tbInfo = $('tb-info');
   var startEl = $('start'), overlay = $('overlay');
@@ -133,8 +136,10 @@
     // toolbar rail (landscape) or bottom bar (portrait) is reserved.
     var rot = H > W;
     var cols = rot ? ROWS : COLS, rows = rot ? COLS : ROWS;
-    var top = 56, right = rot ? 8 : 216, bottom = rot ? 212 : 10, left = 8;
-    if (!rot && H < 520) right = 216;
+    // reserve the zero-bar HUD: mode + wave board on top, tower rail
+    // on the right (landscape) or bottom bar (portrait, board turned)
+    var top = rot ? 168 : (H < 520 ? 92 : 124);
+    var right = rot ? 14 : 240, bottom = rot ? 208 : 18, left = 18;
     var aw = W - left - right, ah = H - top - bottom;
     var cell = Math.max(14, Math.floor(Math.min(aw / cols, ah / rows)));
     geo = {
@@ -497,15 +502,47 @@
   function draw() {
     var pal = palette(), cell = geo.cell;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, pal.a); grad.addColorStop(1, pal.bg);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
     if (shake > 0) {
       ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       shake = Math.max(0, shake - 0.6);
     }
-    // board frame + chequered ground with deterministic decor
+    // board frame + chequered ground with deterministic decor; the
+    // chequer runs to the screen edges so the meadow fills the view,
+    // dimmed outside the board with trees (rocks in the Canyon)
     var tl = toScreen(0, 0), br = toScreen(COLS, ROWS);
     var bx = Math.min(tl.x, br.x), by = Math.min(tl.y, br.y);
     var bw = Math.abs(br.x - tl.x), bh = Math.abs(br.y - tl.y);
+    var colsV = geo.rot ? ROWS : COLS, rowsV = geo.rot ? COLS : ROWS;
+    var i0 = Math.floor(-bx / cell), i1 = Math.ceil((W - bx) / cell);
+    var j0 = Math.floor(-by / cell), j1 = Math.ceil((H - by) / cell);
+    for (var tj = j0; tj < j1; tj++) for (var ti = i0; ti < i1; ti++) {
+      if (ti >= 0 && ti < colsV && tj >= 0 && tj < rowsV) continue;
+      var tx = bx + ti * cell, ty = by + tj * cell;
+      ctx.fillStyle = (ti + tj) % 2 ? pal.b : pal.a;
+      ctx.fillRect(tx, ty, cell + 1, cell + 1);
+      ctx.fillStyle = 'rgba(0,0,0,.16)';
+      ctx.fillRect(tx, ty, cell + 1, cell + 1);
+      var th = cellHash(ti + 40, tj + 40);
+      if (th < 0.15 && cell > 22) {
+        var cxp = tx + cell * (0.3 + th * 2), cyp = ty + cell * 0.55, tr = cell * 0.3;
+        if (mapIdx === 1) {
+          ctx.fillStyle = pal.decor;
+          ctx.beginPath();
+          ctx.moveTo(cxp - tr, cyp + tr * 0.7); ctx.lineTo(cxp - tr * 0.3, cyp - tr * 0.8);
+          ctx.lineTo(cxp + tr * 0.6, cyp - tr * 0.4); ctx.lineTo(cxp + tr, cyp + tr * 0.7);
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = '#6b4a2a';
+          ctx.fillRect(cxp - cell * 0.035, cyp, cell * 0.07, cell * 0.24);
+          circle(cxp, cyp - tr * 0.55, tr * 0.72, pal.decor);
+          circle(cxp - tr * 0.55, cyp - tr * 0.1, tr * 0.52, pal.decor);
+          circle(cxp + tr * 0.55, cyp - tr * 0.1, tr * 0.52, pal.decor);
+        }
+      }
+    }
     ctx.fillStyle = 'rgba(0,0,0,.28)';
     rr(bx - 6, by - 4, bw + 12, bh + 14, 14); ctx.fill();
     for (var cy = 0; cy < ROWS; cy++) for (var cx = 0; cx < COLS; cx++) {
@@ -653,7 +690,7 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       var label = '♥ ' + lives, tw = ctx.measureText(label).width + 12;
-      rr(bx - tw / 2, by - cell * 1.28, tw, Math.max(16, cell * 0.42), 8); ctx.fill();
+      rr(bx - tw / 2, by - cell * 1.28, tw, Math.max(16, cell * 0.42), 4); ctx.fill();
       ctx.fillStyle = '#ffb3b3'; ctx.fillText(label, bx, by - cell * 1.28 + Math.max(16, cell * 0.42) / 2 + 1);
     }
   }
@@ -833,9 +870,10 @@
 
   // ── flow ──────────────────────────────────────────────────────
   function showPlayUI(on) {
-    hud.classList.toggle('hidden', !on);
-    corner.classList.toggle('hidden', !on);
+    hudMode.classList.toggle('hidden', !on);
+    scoreboard.classList.toggle('hidden', !on);
     toolbar.classList.toggle('hidden', !on);
+    $('btn-pause').classList.toggle('hidden', !on);
   }
   function newGame() {
     buildPath();
@@ -928,10 +966,12 @@
       (b ? ' Best on ' + MAPS[mapIdx].name + ' (' + M().name + '): ' + b + '.' : '');
   }
   function refreshUI() {
-    chipLives.textContent = '♥ ' + lives;
-    chipGold.textContent = '● ' + gold;
-    chipWave.textContent = 'Wave ' + wave + '/' + WAVES;
-    chipMap.textContent = MAPS[mapIdx].name + ' · ' + M().name;
+    hudModeName.textContent = MAPS[mapIdx].name + ' · ' + M().name;
+    sbWave.textContent = wave;
+    sbLives.textContent = lives;
+    sbGold.textContent = gold;
+    sbScore.textContent = score();
+    toolbar.classList.toggle('has-sel', !!selected);
     TKEYS.forEach(function (k) {
       var btn = $('tb-' + k);
       btn.setAttribute('aria-pressed', String(buildType === k));
@@ -1011,6 +1051,7 @@
   });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
+    if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
     if (state === 'menu' || state === 'over') return;
     var onButton = e.target && e.target.tagName === 'BUTTON';
     if (e.code === 'Escape' && !e.repeat) {
@@ -1186,6 +1227,33 @@
     draw();
     requestAnimationFrame(loop);
   }
+
+  // ── fullscreen: red button inside the game, menu included.
+  // iPhone Safari has no element fullscreen: the button stays
+  // hidden. If the request is refused it hides too. ────────────
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); resize(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); resize(); });
+  btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+      btnFs.blur();
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   // ── boot ──────────────────────────────────────────────────────
   buildPath();
